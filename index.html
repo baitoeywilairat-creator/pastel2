@@ -1,0 +1,1136 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ขนมปังว้าวว้าว | ระบบสต๊อก & ปิดยอดรายวัน</title>
+<style>
+:root{--bg:#fff8f0;--card:#fff;--ink:#39251c;--muted:#876b5b;--brand:#d97736;--brand2:#a94f20;--line:#f0dfd2;--green:#25845a;--red:#c33b3b;--blue:#2563eb}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Tahoma,"Noto Sans Thai",sans-serif}
+header{background:linear-gradient(120deg,#b95725,#e99b55);color:#fff;padding:22px 5%;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{margin:0;font-size:clamp(22px,4vw,32px)}header p{margin:5px 0 0;opacity:.9}
+nav{display:flex;gap:8px;flex-wrap:wrap;padding:12px 5%;background:#fff;border-bottom:1px solid var(--line)}
+nav button,.btn{border:0;border-radius:10px;padding:10px 14px;background:#f8e8dc;color:var(--brand2);font-weight:bold;cursor:pointer;font-family:inherit;transition:.15s}
+nav button:hover,.btn:hover{opacity:.9}
+nav button.active,.btn.primary{background:var(--brand);color:white}
+.btn.success{background:var(--green);color:white}
+.btn.danger{background:#fde8e8;color:var(--red)}
+.btn.info{background:#e0edff;color:var(--blue)}
+.btn.sm{padding:5px 9px;font-size:12px;border-radius:7px}
+main{max-width:1180px;margin:22px auto;padding:0 16px}.page{display:none}.page.active{display:block}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:14px;margin-bottom:18px}
+.card,.panel{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:16px;box-shadow:0 3px 12px #6e3a1010}
+.metric{font-size:24px;font-weight:bold;margin-top:8px}.muted{color:var(--muted);font-size:13px}
+h2{margin:8px 0 16px}h3{margin:0 0 12px}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.filter-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:end}
+@media(max-width:680px){.filter-grid{grid-template-columns:1fr}}
+label{font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:5px}
+input,select,textarea{padding:11px;border:1px solid var(--line);border-radius:9px;font:inherit;width:100%;height:44px;background:#fff}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+table{width:100%;border-collapse:collapse;min-width:680px}th,td{padding:10px;border-bottom:1px solid var(--line);text-align:left;font-size:14px}th{background:#fff2e8;color:var(--brand2)}
+.tablewrap{overflow:auto;margin-top:12px}.notice{background:#fff3cd;padding:12px;border-radius:10px;margin-bottom:14px;font-size:14px}
+.good{color:var(--green)}.bad{color:var(--red)}.tag{background:#fff0e4;color:var(--brand2);border-radius:20px;padding:6px 12px;font-size:12px;font-weight:bold;cursor:pointer}
+.dash-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin:8px 0 16px}
+.dash-head h2{margin:0}
+.highlight-box{background:#fff6ed;border:1px solid #f2cfb3;border-radius:12px;padding:14px;margin-bottom:14px}
+.modal-bg{position:fixed;inset:0;background:rgba(35,20,10,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:999}
+.modal-bg.open{display:flex}
+.modal{background:#fff;border-radius:16px;max-width:520px;width:100%;max-height:90vh;overflow-y:auto;padding:20px;box-shadow:0 12px 32px rgba(0,0,0,.25);border:1px solid var(--line)}
+.receipt-box{background:#fffaf5;border:1px dashed var(--brand);border-radius:12px;padding:14px;margin:12px 0;font-size:14px}
+.receipt-row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #f5e6d8}
+.receipt-row:last-child{border-bottom:0}
+.receipt-total{font-size:17px;font-weight:bold;color:var(--brand2);padding-top:8px;margin-top:4px;border-top:2px solid var(--line)}
+.danger-zone{border:1px solid #f5c2c2;background:#fff8f8}
+
+tr.day-sun td{background:#fde2e4}
+tr.day-mon td{background:#fef9c3}
+tr.day-tue td{background:#fce7f3}
+tr.day-wed td{background:#dcfce7}
+tr.day-thu td{background:#ffedd5}
+tr.day-fri td{background:#e0f2fe}
+tr.day-sat td{background:#f3e8ff}
+.day-legend{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;font-size:12px}
+.day-chip{padding:4px 10px;border-radius:999px;font-weight:bold;color:#39251c;border:1px solid rgba(0,0,0,.06)}
+footer{text-align:center;color:var(--muted);padding:24px;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>🍞 ขนมปังว้าวว้าว</h1><p>รับเข้า 100 / 200 ชิ้น · คีย์เฉพาะจำนวนขนมปังที่เหลือ (หน่วยชิ้น) · ใช้งานร่วมกันได้ทุกคน</p></div>
+  <span class="tag" id="syncStatus" onclick="openPage('backup')" title="คลิกเพื่อตั้งค่าแชร์ให้ทุกคนใช้งาน">พร้อมใช้งาน</span>
+</header>
+<nav>
+<button class="active" data-page="dashboard">Dashboard</button>
+<button data-page="remain">นับขนมปังที่เหลือ (ชิ้น)</button>
+<button data-page="history">ประวัติ (แก้ไข/ลบ)</button>
+<button data-page="closings">ปิดยอดรายวัน</button>
+<button data-page="backup">แชร์ใช้งานทุกคน / รีเซ็ท</button>
+</nav>
+<main>
+<!-- DASHBOARD -->
+<section id="dashboard" class="page active">
+<div class="dash-head">
+  <h2>Dashboard ร้าน (รับเข้า 100 / 200 ชิ้น)</h2>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <button class="btn primary" onclick="openPage('remain')">🍞 คีย์จำนวนขนมปังที่เหลือ</button>
+    <button class="btn success" onclick="openCloseDayModal()">🧾 ปิดยอดต่อวัน</button>
+  </div>
+</div>
+<div id="closedDayBanner"></div>
+<div class="cards" id="metrics"></div>
+<div class="panel">
+  <h3>สรุปรายการล่าสุดวันนี้</h3>
+  <div id="todayActivitySummary" class="muted">ยังไม่มีรายการวันนี้</div>
+</div>
+</section>
+
+<!-- REMAINING STOCK INPUT (เลือกรับเข้า 100/200/300 ชิ้น และคีย์เฉพาะที่เหลือ) -->
+<section id="remain" class="page">
+<h2>คีย์จำนวนขนมปังที่เหลือ (หน่วย: ชิ้น)</h2>
+<div class="notice">เลือกรอบรับเข้า <b>100 ชิ้น / 200 ชิ้น</b> ได้ตามจริง — และให้คีย์เฉพาะ <b>จำนวนขนมปังที่เหลือ (ชิ้น)</b> ระบบจะคำนวณจำนวนที่ขายได้ ต้นทุน และกำไรให้อัตโนมัติ</div>
+<div class="panel">
+  <h3>บันทึกยอดคงเหลือปัจจุบัน</h3>
+  <div class="highlight-box" id="remainBaseInfo"></div>
+  <form id="remainForm" onsubmit="event.preventDefault(); saveRemainingStock();">
+    <label>จำนวนรับเข้าตั้งต้น (ชิ้น)
+      <select id="receivePresetSelect" onchange="onReceivePresetChange()">
+        <option value="100">100 ชิ้น</option>
+        <option value="200" selected>200 ชิ้น</option>
+      </select>
+    </label>
+    <label>จำนวนขนมปังที่เหลือ (ชิ้น)
+      <input id="remainQty" type="number" min="0" step="1" placeholder="กรอกจำนวนชิ้นที่เหลือ" oninput="updateRemainPreview()" required>
+    </label>
+    <label>ราคาขาย/ชิ้น (บาท)
+      <input id="salePrice" type="number" min="0" step="0.01" value="25" oninput="updateRemainPreview()" required>
+    </label>
+    <label>ต้นทุน/ชิ้น (บาท)
+      <input id="unitCost" type="number" min="0" step="0.01" value="15.5" oninput="updateRemainPreview()" required>
+    </label>
+  </form>
+  <div id="remainCalcPreview" class="muted" style="margin-top:12px;font-weight:bold;font-size:15px"></div>
+  <div class="actions">
+    <button class="btn primary" onclick="saveRemainingStock()">✅ บันทึกจำนวนที่เหลือ</button>
+    <button class="btn" onclick="receiveNewRound(100)">➕ รับเข้าเพิ่ม 100 ชิ้น</button>
+    <button class="btn" onclick="receiveNewRound(200)">➕ รับเข้าเพิ่ม 200 ชิ้น</button>
+  </div>
+</div>
+
+<div class="panel" style="margin-top:16px">
+  <h3>สถานะสต๊อกปัจจุบัน</h3>
+  <div class="tablewrap">
+    <table>
+      <thead>
+        <tr>
+          <th>สินค้า</th>
+          <th>ยอดรับเข้าสะสม (ชิ้น)</th>
+          <th>ยอดขายคำนวณได้ (ชิ้น)</th>
+          <th>ต้นทุน/ชิ้น (บาท)</th>
+          <th>คงเหลือปัจจุบัน (ชิ้น)</th>
+          <th>มูลค่าคงเหลือ (บาท)</th>
+        </tr>
+      </thead>
+      <tbody id="stockTable"></tbody>
+    </table>
+  </div>
+</div>
+</section>
+
+<!-- HISTORY -->
+<section id="history" class="page">
+<h2>ประวัติรายการทั้งหมด</h2>
+<div class="panel">
+  <form class="filter-grid" onsubmit="event.preventDefault(); renderHistory();">
+    <label>ตั้งแต่วันที่<input id="filterFrom" type="date"></label>
+    <label>ถึงวันที่<input id="filterTo" type="date"></label>
+    <label>ประเภท<select id="filterType"><option value="">ทั้งหมด</option><option value="รับเข้า">รับเข้า</option><option value="ขาย">ขาย</option><option value="ปรับสต๊อก">ปรับสต๊อก</option></select></label>
+  </form>
+  <div class="actions">
+    <button class="btn primary" onclick="renderHistory()">ค้นหา</button>
+    <button class="btn" onclick="clearFilters()">ล้างตัวกรอง</button>
+  </div>
+  <div id="historySummary" class="notice" style="margin-top:12px;margin-bottom:0"></div>
+  <div class="day-legend" aria-label="คำอธิบายสีตามวัน">
+    <span class="day-chip" style="background:#fef9c3">จันทร์ (เหลือง)</span>
+    <span class="day-chip" style="background:#fce7f3">อังคาร (ชมพู)</span>
+    <span class="day-chip" style="background:#dcfce7">พุธ (เขียว)</span>
+    <span class="day-chip" style="background:#ffedd5">พฤหัสบดี (ส้ม)</span>
+    <span class="day-chip" style="background:#e0f2fe">ศุกร์ (ฟ้า)</span>
+    <span class="day-chip" style="background:#f3e8ff">เสาร์ (ม่วง)</span>
+    <span class="day-chip" style="background:#fde2e4">อาทิตย์ (แดง)</span>
+  </div>
+  <div class="tablewrap">
+    <table>
+      <thead>
+        <tr>
+          <th>วันเวลา</th>
+          <th>รายการ</th>
+          <th>จำนวน (ชิ้น)</th>
+          <th>ราคา/ชิ้น (บาท)</th>
+          <th>ต้นทุน (บาท)</th>
+          <th>รายได้ (บาท)</th>
+          <th>กำไร (บาท)</th>
+          <th>จัดการ</th>
+        </tr>
+      </thead>
+      <tbody id="historyTable"></tbody>
+    </table>
+  </div>
+</div>
+</section>
+
+<!-- CLOSINGS -->
+<section id="closings" class="page">
+  <div class="dash-head">
+    <h2>ประวัติปิดยอดต่อวัน</h2>
+    <button class="btn success" onclick="openCloseDayModal()">🧾 ปิดยอดวันนี้</button>
+  </div>
+  <div class="panel">
+    <div id="closingTotalsBanner" class="notice" style="margin-top:0"></div>
+    <div class="day-legend" aria-label="คำอธิบายสีตามวัน">
+      <span class="day-chip" style="background:#fef9c3">จันทร์ (เหลือง)</span>
+      <span class="day-chip" style="background:#fce7f3">อังคาร (ชมพู)</span>
+      <span class="day-chip" style="background:#dcfce7">พุธ (เขียว)</span>
+      <span class="day-chip" style="background:#ffedd5">พฤหัสบดี (ส้ม)</span>
+      <span class="day-chip" style="background:#e0f2fe">ศุกร์ (ฟ้า)</span>
+      <span class="day-chip" style="background:#f3e8ff">เสาร์ (ม่วง)</span>
+      <span class="day-chip" style="background:#fde2e4">อาทิตย์ (แดง)</span>
+    </div>
+    <div class="tablewrap">
+      <table>
+        <thead>
+          <tr>
+            <th>วันที่เปิดขาย</th>
+            <th>เวลาปิดยอด</th>
+            <th>ยอดรับ (ชิ้น)</th>
+            <th>ยอดขาย (ชิ้น)</th>
+            <th>คงเหลือ (ชิ้น)</th>
+            <th>ยอดขายรวม (บาท)</th>
+            <th>ต้นทุนรวม (บาท)</th>
+            <th>เงินสดส่งร้าน (บาท)</th>
+            <th>กำไรสุทธิ (บาท)</th>
+            <th>จัดการ</th>
+          </tr>
+        </thead>
+        <tbody id="closingsTable"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- SHARE / GOOGLE SHEET / RESET -->
+<section id="backup" class="page">
+  <h2>แชร์ให้ทุกคนใช้งานร่วมกัน · Google Sheet · รีเซ็ทข้อมูล</h2>
+  
+  <div class="panel" style="margin-bottom:16px">
+    <h3>🌐 วิธีให้ทุกคนใช้งานเว็บนี้ร่วมกัน (ข้อมูลซิงค์ตรงกันทุกเครื่อง)</h3>
+    <p class="muted">1. นำไฟล์ HTML นี้ไปอัปโหลดขึ้นเว็บฟรี (เช่น <b>Netlify Drop</b>, <b>GitHub Pages</b>, หรือ <b>Vercel</b>) จะได้ลิงก์เว็บสำหรับเปิดใช้งานได้ทุกเครื่อง<br>
+    2. วางลิงก์ <b>Google Apps Script (Web App URL)</b> ด้านล่าง แล้วกดปุ่ม <b>"คัดลอกลิงก์แชร์ให้ทุกคน"</b> เมื่อคนอื่นเปิดลิงก์นั้น ระบบจะเชื่อมต่อ Google Sheet เดียวกันให้อัตโนมัติทันทีโดยไม่ต้องตั้งค่าใหม่</p>
+    <label>ลิงก์ Google Apps Script (Web App URL)
+      <input id="gasUrl" type="url" placeholder="https://script.google.com/macros/s/xxxxxxxxxxxxxxxxx/exec">
+    </label>
+    <div class="actions">
+      <button class="btn primary" onclick="saveGasUrl()">บันทึกการเชื่อมต่อ</button>
+      <button class="btn info" onclick="copyShareLink()">🔗 คัดลอกลิงก์แชร์ให้ทุกคนใช้งาน</button>
+      <button class="btn" onclick="syncAllNow()">ซิงค์ข้อมูลทั้งหมดไป Google Sheet</button>
+      <button class="btn danger" onclick="clearGasUrl()">ยกเลิกการเชื่อมต่อ</button>
+    </div>
+    <p class="muted" id="gasInfo" style="margin-top:10px"></p>
+  </div>
+
+  <div class="panel" style="margin-bottom:16px">
+    <h3>💾 สำรองและกู้คืนข้อมูล (ไฟล์ในเครื่อง)</h3>
+    <div class="actions">
+      <button class="btn primary" onclick="backup()">ดาวน์โหลดไฟล์สำรอง</button>
+      <label style="max-width:350px">นำเข้าไฟล์สำรอง<input type="file" id="restoreFile" accept=".json,application/json" onchange="restore(event)" style="height:auto;padding:8px"></label>
+    </div>
+  </div>
+
+  <div class="panel danger-zone">
+    <h3 style="color:var(--red)">🔄 รีเซ็ทข้อมูล (เริ่มต้นรอบใหม่ 100 / 200 ชิ้น)</h3>
+    <p class="muted">เลือกขนาดรอบรับตั้งต้นที่ต้องการ แล้วกดปุ่มรีเซ็ทด้านล่าง</p>
+    <div style="max-width:260px;margin-bottom:12px">
+      <label>จำนวนรับตั้งต้นสำหรับรอบใหม่ (ชิ้น)
+        <select id="resetPresetSelect">
+          <option value="100">100 ชิ้น</option>
+          <option value="200" selected>200 ชิ้น</option>
+          </select>
+      </label>
+    </div>
+    <div class="actions">
+      <button class="btn" onclick="resetStockOnly()">รีเซ็ทสต๊อกตามจำนวนที่เลือก</button>
+      <button class="btn danger" onclick="resetTodayData()">ล้างรายการของวันนี้ (ตั้งต้นรอบใหม่)</button>
+      <button class="btn danger" onclick="resetAllData()">⚠️ ล้างข้อมูลทั้งหมด (เริ่มต้นใหม่)</button>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- Modal ปิดยอดต่อวัน -->
+<div class="modal-bg" id="closeDayModal" onclick="if(event.target===this)closeModal('closeDayModal')">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h3 style="margin:0">🧾 ปิดยอดกำไรประจำวัน</h3>
+      <button class="btn sm" onclick="closeModal('closeDayModal')">✕</button>
+    </div>
+    <p class="muted" id="closeModalDateLabel" style="margin:6px 0 0"></p>
+    <div id="closeModalSummary" class="receipt-box"></div>
+    <div style="display:grid;gap:10px;margin-top:12px">
+      <label>วันที่เปิดขายที่ต้องการปิดยอด
+        <input type="date" id="closeTargetDate" onchange="renderCloseDayPreview()">
+      </label>
+      <label>เงินสดนับได้จริงในลิ้นชัก (บาท) <span style="font-size:11px">(ไม่บังคับกรอก ระบบจะเทียบยอดขาด/เกินให้)</span>
+        <input type="number" id="closeActualCash" step="0.01" placeholder="เว้นว่างได้ หรือกรอกยอดเงินสดจริง" oninput="updateCashDiff()">
+      </label>
+      <div id="cashDiffInfo" class="muted"></div>
+    </div>
+    <div class="actions" style="justify-content:flex-end;margin-top:16px">
+      <button class="btn" onclick="copyCloseSummary()">📋 คัดลอกสรุปส่งไลน์</button>
+      <button class="btn" onclick="closeModal('closeDayModal')">ยกเลิก</button>
+      <button class="btn success" onclick="confirmCloseDay()">✅ บันทึกปิดยอด</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal แก้ไขประวัติ -->
+<div class="modal-bg" id="editHistoryModal" onclick="if(event.target===this)closeModal('editHistoryModal')">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h3 style="margin:0">✏️ แก้ไขรายการประวัติ</h3>
+      <button class="btn sm" onclick="closeModal('editHistoryModal')">✕</button>
+    </div>
+    <p class="muted" id="editHistTypeLabel" style="margin:6px 0 12px"></p>
+    <input type="hidden" id="editHistId">
+    <div style="display:grid;gap:10px">
+      <label>วันที่และเวลา
+        <input type="datetime-local" id="editHistDate" onchange="updateEditDateColor()">
+      </label>
+      <label>จำนวน (ชิ้น)
+        <input type="number" id="editHistQty" min="0" step="1">
+      </label>
+      <label id="editHistPriceLabel">ราคา/ชิ้น (บาท)
+        <input type="number" id="editHistPrice" min="0" step="0.01">
+      </label>
+    </div>
+    <div class="actions" style="justify-content:flex-end;margin-top:16px">
+      <button class="btn" onclick="closeModal('editHistoryModal')">ยกเลิก</button>
+      <button class="btn primary" onclick="saveEditHistory()">บันทึกการแก้ไข</button>
+    </div>
+  </div>
+</div>
+
+<footer>ขนมปังว้าวว้าว · รับเข้า 100 / 200 ชิ้น · คีย์เฉพาะจำนวนที่เหลือ (หน่วยชิ้น)</footer>
+<script>
+// =========================================================================
+// วางลิงก์ Google Apps Script (Web App URL) ของคุณในเครื่องหมายคำพูดด้านล่างนี้
+// เพื่อให้ทุกคนที่เปิดไฟล์นี้เชื่อมต่อ Google Sheet เดียวกันอัตโนมัติทันที
+const DEFAULT_GAS_URL = "";
+// =========================================================================
+
+const DEFAULT_BATCH_SIZE = 200;
+const ITEM_NAME = "ขนมปังว้าวว้าว (รวมทุกไส้)";
+const KEY = "wowwow_bakery_remain_v4";
+const GAS_KEY = "wowwow_gas_url_v1";
+
+// รองรับการส่งลิงก์ GAS ผ่าน URL Parameter (?gas=...) เพื่อให้แชร์ลิงก์ให้ทุกคนใช้งานร่วมกันได้ทันที
+(function checkUrlGasParam() {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const sharedGas = params.get("gas");
+    if (sharedGas && sharedGas.startsWith("http")) {
+      localStorage.setItem(GAS_KEY, sharedGas.trim());
+    }
+  } catch (e) {}
+})();
+
+function createDefaultDb(initialBatch = DEFAULT_BATCH_SIZE) {
+  const nowIso = new Date().toISOString();
+  return {
+    products: [{ id: 1, name: ITEM_NAME, category: "ขนมปัง", unit: "ชิ้น", cost: 15.5, stock: initialBatch }],
+    history: [{
+      id: Date.now(),
+      date: nowIso,
+      product: ITEM_NAME,
+      category: "ขนมปัง",
+      type: "รับเข้า",
+      enteredQty: initialBatch,
+      enteredUnit: "ชิ้น",
+      factor: 1,
+      standardQty: initialBatch,
+      unitPrice: 15.5,
+      costTotal: initialBatch * 15.5,
+      revenue: 0,
+      profit: 0
+    }],
+    closings: []
+  };
+}
+
+let db = JSON.parse(localStorage.getItem(KEY) || "null");
+if (!db || !Array.isArray(db.products) || db.products.length === 0) {
+  db = createDefaultDb(DEFAULT_BATCH_SIZE);
+  persist();
+}
+if (db.products.length > 1) {
+  const totalStock = db.products.reduce((s, p) => s + (Number(p.stock) || 0), 0);
+  const lastCost = Number(db.products[0].cost) || 15.5;
+  db.products = [{ id: 1, name: ITEM_NAME, category: "ขนมปัง", unit: "ชิ้น", cost: lastCost, stock: totalStock }];
+  persist();
+} else {
+  db.products[0].name = ITEM_NAME;
+  db.products[0].unit = "ชิ้น";
+}
+if (!Array.isArray(db.history)) db.history = [];
+if (!Array.isArray(db.closings)) db.closings = [];
+
+function getBread() { return db.products[0]; }
+function persist() { localStorage.setItem(KEY, JSON.stringify(db)); }
+function money(n) { return Number(n || 0).toLocaleString("th-TH", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " บาท"; }
+function qtyText(n) { return Number(n || 0).toLocaleString("th-TH") + " ชิ้น"; }
+function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+
+
+function getDayClass(dateInput) {
+  const d = dateInput ? new Date(dateInput) : new Date();
+  if (isNaN(d.getTime())) return "";
+  const classes = ["day-sun", "day-mon", "day-tue", "day-wed", "day-thu", "day-fri", "day-sat"];
+  return classes[d.getDay()] || "";
+}
+function localDateStr(dateInput = new Date()) {
+  const d = dateInput instanceof Date ? dateInput : new Date(dateInput);
+  if (isNaN(d.getTime())) return "";
+  return d.toLocaleDateString("en-CA");
+}
+
+function toDatetimeLocalValue(isoStr) {
+  const d = isoStr ? new Date(isoStr) : new Date();
+  if (isNaN(d.getTime())) return "";
+  const pad = n => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+function formatThaiDate(dateStr) {
+  if (!dateStr) return "-";
+  const [y, m, d] = dateStr.split("-");
+  const dt = new Date(Number(y), Number(m) - 1, Number(d));
+  return dt.toLocaleDateString("th-TH", { year: "numeric", month: "short", day: "numeric" });
+}
+
+// เมื่อเปลี่ยน dropdown เลือกจำนวนรับเข้า (100 / 200 ชิ้น)
+function onReceivePresetChange() {
+  const p = getBread();
+  const selectedQty = Number(document.getElementById("receivePresetSelect").value);
+  const salesCount = db.history.filter(h => h.type === "ขาย").length;
+  // หากยังไม่มียอดขาย และรายการรับเข้าล่าสุดมีแค่รายการเริ่มต้นรายการเดียว ให้ปรับยอดตั้งต้นเป็น 100/200/300 ชิ้นให้ทันที
+  if (salesCount === 0 && db.history.length === 1 && db.history[0].type === "รับเข้า") {
+    const cost = +document.getElementById("unitCost").value || p.cost || 15.5;
+    p.stock = selectedQty;
+    p.cost = cost;
+    db.history[0].enteredQty = selectedQty;
+    db.history[0].standardQty = selectedQty;
+    db.history[0].unitPrice = cost;
+    db.history[0].costTotal = selectedQty * cost;
+    persist();
+    syncAllNow(false);
+    refresh();
+  } else {
+    updateRemainPreview();
+  }
+}
+
+// คำนวณตัวอย่างยอดขายจาก "จำนวนขนมปังที่เหลือ (ชิ้น)"
+function updateRemainPreview() {
+  const p = getBread();
+  const rawRemain = document.getElementById("remainQty").value;
+  const price = +document.getElementById("salePrice").value || 0;
+  const cost = +document.getElementById("unitCost").value || 0;
+  const box = document.getElementById("remainCalcPreview");
+
+  if (rawRemain === "") {
+    box.innerHTML = `สต๊อกตั้งต้นปัจจุบัน: <b>${qtyText(p.stock)}</b> · กรอกจำนวนชิ้นที่เหลือเพื่อคำนวณยอดขายและกำไร`;
+    return;
+  }
+
+  const remain = Number(rawRemain);
+  if (isNaN(remain) || remain < 0) {
+    box.innerHTML = `<span class="bad">กรุณากรอกจำนวนที่เหลือตั้งแต่ 0 ชิ้นขึ้นไป</span>`;
+    return;
+  }
+  if (remain > p.stock) {
+    box.innerHTML = `<span class="bad">จำนวนที่เหลือ (${qtyText(remain)}) มากกว่าสต๊อกที่มีอยู่ (${qtyText(p.stock)})</span>`;
+    return;
+  }
+
+  const sold = p.stock - remain;
+  const totalCost = sold * cost;
+  const revenue = sold * price;
+  const profit = revenue - totalCost;
+
+  box.innerHTML = `ขายออกไปได้: <b class="good">${qtyText(sold)}</b> · เหลือในสต๊อก: <b>${qtyText(remain)}</b><br>รายได้: <b>${money(revenue)}</b> · ต้นทุนขาย: ${money(totalCost)} · กำไร: <b class="${profit >= 0 ? 'good' : 'bad'}">${money(profit)}</b>`;
+}
+
+// บันทึกจำนวนขนมปังที่เหลือ (ชิ้น) -> คำนวณยอดขายอัตโนมัติ
+function saveRemainingStock() {
+  const p = getBread();
+  const rawRemain = document.getElementById("remainQty").value;
+  const price = +document.getElementById("salePrice").value;
+  const cost = +document.getElementById("unitCost").value;
+
+  if (rawRemain === "") return alert("กรุณากรอกจำนวนขนมปังที่เหลือ (ชิ้น)");
+  const remain = Number(rawRemain);
+  if (isNaN(remain) || remain < 0 || !Number.isInteger(remain)) {
+    return alert("กรุณากรอกจำนวนขนมปังที่เหลือเป็นจำนวนเต็ม (หน่วยชิ้น)");
+  }
+  if (remain > p.stock) {
+    return alert(`จำนวนที่เหลือ (${remain} ชิ้น) มากกว่าสต๊อกที่มีอยู่ (${p.stock} ชิ้น)`);
+  }
+  if (isNaN(price) || price < 0 || isNaN(cost) || cost < 0) {
+    return alert("กรุณากรอกราคาขายและต้นทุนให้ถูกต้อง");
+  }
+
+  const sold = p.stock - remain;
+  p.cost = cost;
+
+  if (sold === 0) {
+    persist();
+    refresh();
+    return alert(`อัปเดตต้นทุนเรียบร้อย (ขนมปังคงเหลือ ${remain} ชิ้น เท่าเดิม)`);
+  }
+
+  const totalCost = sold * cost;
+  const revenue = sold * price;
+  const profit = revenue - totalCost;
+  p.stock = remain;
+
+  const entry = addHistory({
+    product: ITEM_NAME,
+    category: "ขนมปัง",
+    type: "ขาย",
+    enteredQty: sold,
+    enteredUnit: "ชิ้น",
+    factor: 1,
+    standardQty: sold,
+    unitPrice: price,
+    costTotal: totalCost,
+    revenue: revenue,
+    profit: profit
+  });
+
+  syncToSheet({
+    action: "sale",
+    record: entry,
+    currentStock: p.stock,
+    product: ITEM_NAME,
+    type: "ขาย",
+    qty: sold,
+    price: price,
+    cost: totalCost,
+    revenue: revenue,
+    profit: profit
+  });
+
+  document.getElementById("remainQty").value = "";
+  refresh();
+  alert(`บันทึกเรียบร้อย!\n• ขายได้: ${sold} ชิ้น\n• เหลือในสต๊อก: ${remain} ชิ้น\n• กำไร: ${money(profit)}`);
+}
+
+// รับรอบใหม่เพิ่ม 100 / 200 ชิ้น
+function receiveNewRound(batchQty) {
+  const qty = Number(batchQty) || 200;
+  const p = getBread();
+  const cost = +document.getElementById("unitCost").value || p.cost || 15.5;
+  if (!confirm(`ยืนยันรับขนมปังรอบใหม่เพิ่มอีก ${qty} ชิ้น (ต้นทุนชิ้นละ ${cost.toFixed(2)} บาท) หรือไม่?`)) return;
+
+  p.cost = cost;
+  p.stock += qty;
+  document.getElementById("receivePresetSelect").value = String(qty);
+
+  const entry = addHistory({
+    product: ITEM_NAME,
+    category: "ขนมปัง",
+    type: "รับเข้า",
+    enteredQty: qty,
+    enteredUnit: "ชิ้น",
+    factor: 1,
+    standardQty: qty,
+    unitPrice: cost,
+    costTotal: qty * cost,
+    revenue: 0,
+    profit: 0
+  });
+
+  syncToSheet({
+    action: "stock",
+    record: entry,
+    currentStock: p.stock,
+    product: ITEM_NAME,
+    type: "รับเข้า",
+    qty: qty,
+    unitCost: cost
+  });
+
+  refresh();
+  alert(`รับเพิ่ม ${qty} ชิ้น เรียบร้อยแล้ว (รวมในสต๊อกตอนนี้ ${p.stock} ชิ้น)`);
+}
+
+function refresh() {
+  const p = getBread();
+  document.getElementById("unitCost").value = p.cost;
+  document.getElementById("remainBaseInfo").innerHTML = `ยอดตั้งต้น/คงเหลือในระบบตอนนี้: <b class="${p.stock <= 20 ? 'bad' : 'good'}" style="font-size:18px">${qtyText(p.stock)}</b> (เลือกรับเข้าได้ 100 / 200 ชิ้น · ต้นทุน ${money(p.cost)}/ชิ้น)`;
+  updateRemainPreview();
+  renderStock();
+  renderHistory();
+  renderClosings();
+  dashboard();
+  updateGasUI();
+}
+
+function openPage(pageId) {
+  document.querySelectorAll("nav button").forEach(x => x.classList.toggle("active", x.dataset.page === pageId));
+  document.querySelectorAll(".page").forEach(x => x.classList.remove("active"));
+  document.getElementById(pageId).classList.add("active");
+}
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => openPage(b.dataset.page));
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove("open");
+}
+
+// --- Google Apps Script Sync & แชร์ลิงก์ให้ทุกคน ---
+function updateGasUI() {
+  const url = localStorage.getItem(GAS_KEY) || DEFAULT_GAS_URL;
+  document.getElementById("gasUrl").value = url;
+  const badge = document.getElementById("syncStatus");
+  const info = document.getElementById("gasInfo");
+  if (url) {
+    badge.textContent = "🟢 เชื่อมต่อ Google Sheet แล้ว";
+    info.innerHTML = `สถานะ: <b class="good">เชื่อมต่อแล้ว</b> (ซิงค์ข้อมูลอัตโนมัติทุกคน)`;
+  } else {
+    badge.textContent = "⚪ ยังไม่เชื่อม Google Sheet";
+    info.textContent = "สถานะ: ยังไม่ได้ตั้งค่าลิงก์ (ข้อมูลเก็บในเครื่องนี้)";
+  }
+}
+
+function saveGasUrl() {
+  const url = document.getElementById("gasUrl").value.trim();
+  if (!url || !url.startsWith("http")) return alert("กรุณากรอกลิงก์ Web App URL ให้ถูกต้อง (ขึ้นต้นด้วย https://)");
+  localStorage.setItem(GAS_KEY, url);
+  updateGasUI();
+  alert("บันทึกการเชื่อมต่อ Google Sheet เรียบร้อยแล้ว");
+}
+
+function copyShareLink() {
+  const gasUrl = document.getElementById("gasUrl").value.trim() || localStorage.getItem(GAS_KEY) || DEFAULT_GAS_URL;
+  const baseUrl = window.location.href.split("?")[0];
+  if (baseUrl.startsWith("file://")) {
+    return alert("ตอนนี้คุณเปิดไฟล์จากในเครื่อง (file://)\n\nให้นำไฟล์ HTML นี้ไปอัปโหลดขึ้นเว็บฟรี (เช่น Netlify Drop หรือ GitHub Pages) ก่อน แล้วเปิดผ่านลิงก์เว็บ จากนั้นกดปุ่มนี้เพื่อคัดลอกลิงก์ส่งให้ทุกคนใช้งานร่วมกันได้เลยครับ");
+  }
+  const shareUrl = gasUrl ? `${baseUrl}?gas=${encodeURIComponent(gasUrl)}` : baseUrl;
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(shareUrl).then(() => alert("คัดลอกลิงก์แชร์เรียบร้อยแล้ว! ส่งลิงก์นี้ให้ทุกคนเปิดใช้งานร่วมกันได้เลย"));
+  } else {
+    prompt("คัดลอกลิงก์ด้านล่างส่งให้ทุกคน:", shareUrl);
+  }
+}
+
+function clearGasUrl() {
+  if (!localStorage.getItem(GAS_KEY) && !DEFAULT_GAS_URL) return;
+  if (confirm("ต้องการยกเลิกการเชื่อมต่อ Google Sheet หรือไม่?")) {
+    localStorage.removeItem(GAS_KEY);
+    updateGasUI();
+  }
+}
+
+async function syncToSheet(payload, isManual = false) {
+  const url = localStorage.getItem(GAS_KEY) || DEFAULT_GAS_URL;
+  if (!url) {
+    if (isManual) alert("กรุณาวางลิงก์ Google Apps Script และกดบันทึกก่อน");
+    return;
+  }
+  const badge = document.getElementById("syncStatus");
+  badge.textContent = "⏳ กำลังซิงค์...";
+  try {
+    await fetch(url, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ timestamp: new Date().toISOString(), shop: "ขนมปังว้าวว้าว", ...payload })
+    });
+    const time = new Date().toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" });
+    badge.textContent = `🟢 ซิงค์แล้ว (${time})`;
+    if (isManual) alert("ส่งข้อมูลไปยัง Google Sheet เรียบร้อยแล้ว");
+  } catch (err) {
+    badge.textContent = "🔴 ซิงค์ไม่สำเร็จ";
+    if (isManual) alert("เกิดข้อผิดพลาดในการเชื่อมต่อ: " + err.message);
+  }
+}
+
+function syncAllNow(isManual = true) {
+  syncToSheet({ action: "sync_all", products: db.products, history: db.history, closings: db.closings }, isManual);
+}
+// -------------------------------
+
+function addHistory(x) {
+  const entry = { id: Date.now() + Math.random(), date: new Date().toISOString(), ...x };
+  db.history.unshift(entry);
+  persist();
+  return entry;
+}
+
+// --- แก้ไข / ลบ รายการประวัติ ---
+
+function updateEditDateColor() {
+  const inp = document.getElementById("editHistDate");
+  if (!inp || !inp.value) return;
+  const d = new Date(inp.value);
+  const colors = ["#fde2e4", "#fef9c3", "#fce7f3", "#dcfce7", "#ffedd5", "#e0f2fe", "#f3e8ff"];
+  inp.style.background = isNaN(d.getTime()) ? "#fff" : colors[d.getDay()];
+}
+function openEditHistoryModal(id) {
+  const rec = db.history.find(h => String(h.id) === String(id));
+  if (!rec) return;
+  document.getElementById("editHistId").value = rec.id;
+  document.getElementById("editHistTypeLabel").innerHTML = `ประเภทรายการ: <b>${esc(rec.type)}</b> (ระบบจะปรับยอดสต๊อกคงเหลือให้อัตโนมัติเมื่อแก้ไขจำนวน)`;
+  document.getElementById("editHistDate").value = toDatetimeLocalValue(rec.date);
+  updateEditDateColor();
+  document.getElementById("editHistQty").value = Math.abs(Number(rec.standardQty || 0));
+  document.getElementById("editHistPrice").value = Number(rec.unitPrice || 0);
+  document.getElementById("editHistPriceLabel").firstChild.textContent = rec.type === "ขาย" ? "ราคาขาย/ชิ้น (บาท)" : "ต้นทุน/ชิ้น (บาท)";
+  document.getElementById("editHistoryModal").classList.add("open");
+}
+
+function saveEditHistory() {
+  const id = document.getElementById("editHistId").value;
+  const rec = db.history.find(h => String(h.id) === String(id));
+  if (!rec) return;
+
+  const p = getBread();
+  const newDateVal = document.getElementById("editHistDate").value;
+  const newQty = +document.getElementById("editHistQty").value;
+  const newPrice = +document.getElementById("editHistPrice").value;
+
+  if (isNaN(newQty) || newQty < 0 || isNaN(newPrice) || newPrice < 0) {
+    return alert("กรุณากรอกจำนวนและราคาให้ถูกต้อง");
+  }
+
+  const oldQty = Number(rec.standardQty || 0);
+  if (rec.type === "รับเข้า") {
+    p.stock = Math.max(0, p.stock - oldQty + newQty);
+    rec.enteredQty = newQty;
+    rec.enteredUnit = "ชิ้น";
+    rec.factor = 1;
+    rec.standardQty = newQty;
+    rec.unitPrice = newPrice;
+    rec.costTotal = newQty * newPrice;
+    p.cost = newPrice;
+  } else if (rec.type === "ขาย") {
+    const restoredStock = p.stock + oldQty;
+    if (restoredStock < newQty) {
+      return alert(`สต๊อกไม่เพียงพอสำหรับแก้ไขยอดขายเป็น ${newQty} ชิ้น (มีสูงสุด ${restoredStock} ชิ้น)`);
+    }
+    p.stock = restoredStock - newQty;
+    rec.enteredQty = newQty;
+    rec.enteredUnit = "ชิ้น";
+    rec.factor = 1;
+    rec.standardQty = newQty;
+    rec.unitPrice = newPrice;
+    const unitCostUsed = oldQty > 0 ? (Number(rec.costTotal || 0) / oldQty) : p.cost;
+    rec.costTotal = newQty * unitCostUsed;
+    rec.revenue = newQty * newPrice;
+    rec.profit = rec.revenue - rec.costTotal;
+  } else {
+    rec.standardQty = newQty;
+    rec.unitPrice = newPrice;
+  }
+
+  if (newDateVal) rec.date = new Date(newDateVal).toISOString();
+
+  persist();
+  syncAllNow(false);
+  closeModal("editHistoryModal");
+  refresh();
+  alert("แก้ไขรายการเรียบร้อยแล้ว");
+}
+
+function deleteHistoryItem(id) {
+  const idx = db.history.findIndex(h => String(h.id) === String(id));
+  if (idx === -1) return;
+  const rec = db.history[idx];
+  if (!confirm(`ต้องการลบรายการ "${rec.type} ${qtyText(rec.standardQty)}" ใช่หรือไม่?\n(ระบบจะปรับยอดสต๊อกคงเหลือคืนให้อัตโนมัติ)`)) return;
+
+  const p = getBread();
+  const qty = Number(rec.standardQty || 0);
+  if (rec.type === "รับเข้า") {
+    p.stock = Math.max(0, p.stock - qty);
+  } else if (rec.type === "ขาย") {
+    p.stock += qty;
+  }
+
+  db.history.splice(idx, 1);
+  persist();
+  syncAllNow(false);
+  refresh();
+}
+
+// --- ฟังก์ชันรีเซ็ทข้อมูล (เลือกขนาดรอบรับตั้งต้นได้ 100 / 200 ชิ้น) ---
+function getResetBatchSize() {
+  return Number(document.getElementById("resetPresetSelect")?.value) || DEFAULT_BATCH_SIZE;
+}
+
+function resetStockOnly() {
+  const batch = getResetBatchSize();
+  if (!confirm(`ยืนยันรีเซ็ทยอดสต๊อกคงเหลือกลับเป็น ${batch} ชิ้น ใช่หรือไม่?`)) return;
+  const p = getBread();
+  const diff = batch - p.stock;
+  p.stock = batch;
+  document.getElementById("receivePresetSelect").value = String(batch);
+  addHistory({
+    product: ITEM_NAME,
+    category: "ขนมปัง",
+    type: "ปรับสต๊อก",
+    enteredQty: batch,
+    enteredUnit: "ชิ้น",
+    factor: 1,
+    standardQty: diff,
+    unitPrice: p.cost,
+    costTotal: 0,
+    revenue: 0,
+    profit: 0
+  });
+  syncAllNow(false);
+  refresh();
+  alert(`รีเซ็ทสต๊อกคงเหลือกลับเป็น ${batch} ชิ้น เรียบร้อยแล้ว`);
+}
+
+function resetTodayData() {
+  const batch = getResetBatchSize();
+  const today = localDateStr();
+  if (!confirm(`⚠️ ต้องการล้างรายการของวันนี้ (${formatThaiDate(today)}) และตั้งต้นสต๊อกใหม่เป็น ${batch} ชิ้น ใช่หรือไม่?`)) return;
+  const p = getBread();
+  db.history = db.history.filter(h => localDateStr(h.date) !== today);
+  db.closings = db.closings.filter(c => c.date !== today);
+  p.stock = batch;
+  document.getElementById("receivePresetSelect").value = String(batch);
+  addHistory({
+    product: ITEM_NAME,
+    category: "ขนมปัง",
+    type: "รับเข้า",
+    enteredQty: batch,
+    enteredUnit: "ชิ้น",
+    factor: 1,
+    standardQty: batch,
+    unitPrice: p.cost,
+    costTotal: batch * p.cost,
+    revenue: 0,
+    profit: 0
+  });
+  persist();
+  syncAllNow(false);
+  refresh();
+  alert(`ล้างข้อมูลวันนี้และตั้งต้นใหม่ ${batch} ชิ้นเรียบร้อยแล้ว`);
+}
+
+function resetAllData() {
+  const batch = getResetBatchSize();
+  if (!confirm(`⚠️ คำเตือน: การรีเซ็ททั้งหมดจะลบประวัติทั้งหมดและเริ่มต้นใหม่ด้วยสต๊อก ${batch} ชิ้น\n\nยืนยันเริ่มต้นใหม่ทั้งหมดใช่หรือไม่?`)) return;
+  const currentCost = getBread().cost || 15.5;
+  db = createDefaultDb(batch);
+  db.products[0].cost = currentCost;
+  db.history[0].unitPrice = currentCost;
+  db.history[0].costTotal = batch * currentCost;
+  document.getElementById("receivePresetSelect").value = String(batch);
+  persist();
+  syncAllNow(false);
+  refresh();
+  alert(`รีเซ็ทข้อมูลทั้งหมดเรียบร้อยแล้ว (เริ่มต้นใหม่ที่ ${batch} ชิ้น)`);
+}
+// ----------------------------------------------
+
+function renderStock() {
+  const p = getBread();
+  const received = db.history.filter(h => h.type === "รับเข้า").reduce((s, h) => s + (h.standardQty || 0), 0);
+  const sold = db.history.filter(h => h.type === "ขาย").reduce((s, h) => s + (h.standardQty || 0), 0);
+  document.getElementById("stockTable").innerHTML = `<tr>
+    <td><b>${esc(p.name)}</b></td>
+    <td>${qtyText(received)}</td>
+    <td>${qtyText(sold)}</td>
+    <td>${money(p.cost)}</td>
+    <td><b class="${p.stock <= 20 ? 'bad' : 'good'}">${qtyText(p.stock)}</b></td>
+    <td>${money(p.stock * p.cost)}</td>
+  </tr>`;
+}
+
+function renderHistory() {
+  const from = document.getElementById("filterFrom").value;
+  const to = document.getElementById("filterTo").value;
+  const ftype = document.getElementById("filterType").value;
+
+  let rows = db.history.filter(h => {
+    const dStr = localDateStr(h.date);
+    return (!from || dStr >= from) && (!to || dStr <= to) && (!ftype || h.type === ftype);
+  });
+
+  const inRows = rows.filter(r => r.type === "รับเข้า");
+  const saleRows = rows.filter(r => r.type === "ขาย");
+  const sumInQty = inRows.reduce((s, r) => s + (r.standardQty || 0), 0);
+  const sumQty = saleRows.reduce((s, r) => s + (r.standardQty || 0), 0);
+  const sumCost = saleRows.reduce((s, r) => s + (r.costTotal || 0), 0);
+  const sumRev = saleRows.reduce((s, r) => s + (r.revenue || 0), 0);
+  const sumProfit = saleRows.reduce((s, r) => s + (r.profit || 0), 0);
+
+  document.getElementById("historySummary").innerHTML = `แสดง <b>${rows.length}</b> รายการ | ยอดรับ: <b>${qtyText(sumInQty)}</b> · ยอดขาย: <b>${qtyText(sumQty)}</b> · ต้นทุนขาย: <b>${money(sumCost)}</b> · รายได้: <b>${money(sumRev)}</b> · กำไร: <b class="${sumProfit >= 0 ? 'good' : 'bad'}">${money(sumProfit)}</b>`;
+  document.getElementById("historyTable").innerHTML = rows.map(h => `<tr class="${getDayClass(h.date)}">
+    <td>${new Date(h.date).toLocaleString("th-TH")}</td>
+    <td><b>${h.type}</b></td>
+    <td>${qtyText(h.standardQty)}</td>
+    <td>${money(h.unitPrice)}</td>
+    <td>${money(h.costTotal)}</td>
+    <td>${money(h.revenue)}</td>
+    <td class="${h.profit >= 0 ? 'good' : 'bad'}">${money(h.profit)}</td>
+    <td style="white-space:nowrap">
+      <button class="btn sm" onclick="openEditHistoryModal('${h.id}')">แก้ไข</button>
+      <button class="btn danger sm" onclick="deleteHistoryItem('${h.id}')">ลบ</button>
+    </td>
+  </tr>`).join("");
+}
+function clearFilters() { ["filterFrom", "filterTo", "filterType"].forEach(id => document.getElementById(id).value = ""); renderHistory(); }
+
+// --- ปิดยอดต่อวัน ---
+function getDayStats(dateStr) {
+  const receives = db.history.filter(h => h.type === "รับเข้า" && localDateStr(h.date) === dateStr);
+  const sales = db.history.filter(h => h.type === "ขาย" && localDateStr(h.date) === dateStr);
+
+  const qtyReceived = receives.reduce((s, h) => s + (h.standardQty || 0), 0);
+  const receiveCost = receives.reduce((s, h) => s + (h.costTotal || 0), 0);
+  const qtySold = sales.reduce((s, h) => s + (h.standardQty || 0), 0);
+  const revenue = sales.reduce((s, h) => s + (h.revenue || 0), 0);
+  const cogs = sales.reduce((s, h) => s + (h.costTotal || 0), 0);
+  const grossProfit = sales.reduce((s, h) => s + (h.profit || 0), 0);
+  const netCash = revenue;
+  const netProfit = grossProfit;
+
+  return { dateStr, billCount: sales.length, qtyReceived, receiveCost, qtySold, revenue, cogs, grossProfit, netCash, netProfit };
+}
+
+function openCloseDayModal(targetDate) {
+  const d = targetDate || localDateStr();
+  document.getElementById("closeTargetDate").value = d;
+  document.getElementById("closeActualCash").value = "";
+  document.getElementById("cashDiffInfo").textContent = "";
+  renderCloseDayPreview();
+  document.getElementById("closeDayModal").classList.add("open");
+}
+
+function renderCloseDayPreview() {
+  const d = document.getElementById("closeTargetDate").value || localDateStr();
+  const st = getDayStats(d);
+  const defaultRec = Number(document.getElementById("receivePresetSelect")?.value) || DEFAULT_BATCH_SIZE;
+  const existing = db.closings.find(c => c.date === d);
+  document.getElementById("closeModalDateLabel").innerHTML = `ประจำวันที่ <b>${formatThaiDate(d)}</b> ${existing ? '<span style="color:var(--green);font-weight:bold">(เคยปิดยอดวันนี้แล้ว - บันทึกใหม่จะเป็นการอัปเดต)</span>' : ''}`;
+
+  document.getElementById("closeModalSummary").innerHTML = `
+    <div class="receipt-row"><span>ยอดรับขนมปัง</span><b>${qtyText(st.qtyReceived || defaultRec)}</b></div>
+    <div class="receipt-row"><span>ยอดขายขนมปัง</span><b>${qtyText(st.qtySold)}</b></div>
+    <div class="receipt-row"><span>คงเหลือปัจจุบัน</span><b>${qtyText(getBread().stock)}</b></div>
+    <div class="receipt-row"><span>รายได้จากการขาย</span><b class="good">${money(st.revenue)}</b></div>
+    <div class="receipt-row"><span>ต้นทุนขนมปังที่ขาย</span><span>${money(st.cogs)}</span></div>
+    <div class="receipt-row receipt-total"><span>เงินสดสุทธิที่ต้องส่งร้าน</span><span>${money(st.netCash)}</span></div>
+    <div class="receipt-row" style="font-weight:bold;font-size:16px"><span>กำไรสุทธิประจำวัน</span><span class="${st.netProfit >= 0 ? 'good' : 'bad'}">${money(st.netProfit)}</span></div>
+  `;
+  updateCashDiff();
+}
+
+function updateCashDiff() {
+  const d = document.getElementById("closeTargetDate").value || localDateStr();
+  const st = getDayStats(d);
+  const raw = document.getElementById("closeActualCash").value;
+  const info = document.getElementById("cashDiffInfo");
+  if (raw === "") { info.textContent = ""; return; }
+  const actual = Number(raw);
+  const diff = actual - st.netCash;
+  if (Math.abs(diff) < 0.005) {
+    info.innerHTML = `ผลต่างเงินสด: <b class="good">ตรงยอดเป๊ะ (0.00 บาท)</b>`;
+  } else if (diff > 0) {
+    info.innerHTML = `ผลต่างเงินสด: <b class="good">เงินเกิน +${money(diff)}</b>`;
+  } else {
+    info.innerHTML = `ผลต่างเงินสด: <b class="bad">เงินขาด ${money(diff)}</b>`;
+  }
+}
+
+function buildCloseText(d) {
+  const st = getDayStats(d);
+  const defaultRec = Number(document.getElementById("receivePresetSelect")?.value) || DEFAULT_BATCH_SIZE;
+  const rawCash = document.getElementById("closeActualCash").value;
+  let text = `🍞 สรุปปิดยอด ขนมปังว้าวว้าว\nวันที่เปิดขาย: ${formatThaiDate(d)}\n--------------------\nยอดรับเข้า: ${qtyText(st.qtyReceived || defaultRec)}\nยอดขายรวม: ${qtyText(st.qtySold)}\nคงเหลือ: ${qtyText(getBread().stock)}\n--------------------\nรายได้จากการขาย: ${money(st.revenue)}\nต้นทุนขนมปัง: ${money(st.cogs)}\nเงินสดส่งร้าน: ${money(st.netCash)}\nกำไรสุทธิ: ${money(st.netProfit)}`;
+  if (rawCash !== "") {
+    const diff = Number(rawCash) - st.netCash;
+    text += `\nเงินสดนับจริง: ${money(rawCash)} (${diff === 0 ? "ตรงยอด" : (diff > 0 ? "เกิน " + money(diff) : "ขาด " + money(diff))})`;
+  }
+  return text;
+}
+
+function copyCloseSummary() {
+  const d = document.getElementById("closeTargetDate").value || localDateStr();
+  const text = buildCloseText(d);
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(text).then(() => alert("คัดลอกข้อความสรุปยอดแล้ว สามารถนำไปวางใน LINE ได้เลย"));
+  } else {
+    prompt("คัดลอกข้อความด้านล่าง:", text);
+  }
+}
+
+function confirmCloseDay() {
+  const d = document.getElementById("closeTargetDate").value;
+  if (!d) return alert("กรุณาเลือกวันที่");
+  const st = getDayStats(d);
+  const defaultRec = Number(document.getElementById("receivePresetSelect")?.value) || DEFAULT_BATCH_SIZE;
+  const rawCash = document.getElementById("closeActualCash").value;
+  const actualCash = rawCash === "" ? null : Number(rawCash);
+  const cashDiff = actualCash === null ? null : (actualCash - st.netCash);
+
+  const record = {
+    id: Date.now(),
+    date: d,
+    closedAt: new Date().toISOString(),
+    billCount: st.billCount,
+    qtyReceived: st.qtyReceived || defaultRec,
+    qtySold: st.qtySold,
+    remainStock: getBread().stock,
+    revenue: st.revenue,
+    cogs: st.cogs,
+    netCash: st.netCash,
+    netProfit: st.netProfit,
+    actualCash,
+    cashDiff
+  };
+
+  const idx = db.closings.findIndex(c => c.date === d);
+  if (idx >= 0) db.closings[idx] = record;
+  else db.closings.unshift(record);
+  db.closings.sort((a, b) => b.date.localeCompare(a.date));
+  persist();
+
+  syncToSheet({ action: "close_day", record });
+  closeModal("closeDayModal");
+  refresh();
+  alert(`บันทึกปิดยอดประจำวันที่ ${formatThaiDate(d)} เรียบร้อยแล้ว`);
+}
+
+function deleteClosing(dateStr) {
+  if (confirm(`ต้องการลบประวัติปิดยอดวันที่ ${formatThaiDate(dateStr)} หรือไม่?`)) {
+    db.closings = db.closings.filter(c => c.date !== dateStr);
+    persist();
+    syncAllNow(false);
+    refresh();
+  }
+}
+
+function renderClosings() {
+  const tbody = document.getElementById("closingsTable");
+  const banner = document.getElementById("closingTotalsBanner");
+  if (!tbody) return;
+  const totalDays = db.closings.length;
+  const sumSold = db.closings.reduce((s, c) => s + (c.qtySold || 0), 0);
+  const sumRev = db.closings.reduce((s, c) => s + (c.revenue || 0), 0);
+  const sumCost = db.closings.reduce((s, c) => s + (c.cogs || 0), 0);
+  const sumProfit = db.closings.reduce((s, c) => s + (c.netProfit || 0), 0);
+  if (banner) {
+    banner.innerHTML = `รวมวันที่ปิดยอดแล้ว <b>${totalDays} วัน</b> · ยอดขายสะสม <b>${qtyText(sumSold)}</b> · รายได้รวม <b>${money(sumRev)}</b> · ต้นทุนรวม <b>${money(sumCost)}</b> · กำไรสุทธิสะสม <b class="${sumProfit >= 0 ? 'good' : 'bad'}">${money(sumProfit)}</b>`;
+  }
+  if (db.closings.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="10" style="text-align:center;color:var(--muted);padding:20px">ยังไม่มีประวัติการปิดยอดต่อวัน กดปุ่ม "ปิดยอดวันนี้" ด้านบนเพื่อสรุปกำไรของวันที่เปิดขาย</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = db.closings.map(c => `<tr class="${getDayClass(c.date + 'T12:00:00')}">
+    <td><b>${formatThaiDate(c.date)}</b></td>
+    <td>${new Date(c.closedAt).toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" })} น.</td>
+    <td>${qtyText(c.qtyReceived || DEFAULT_BATCH_SIZE)}</td>
+    <td>${qtyText(c.qtySold || 0)}</td>
+    <td>${qtyText(c.remainStock ?? 0)}</td>
+    <td>${money(c.revenue)}</td>
+    <td>${money(c.cogs)}</td>
+    <td><b>${money(c.netCash)}</b></td>
+    <td class="${c.netProfit >= 0 ? 'good' : 'bad'}"><b>${money(c.netProfit)}</b></td>
+    <td style="white-space:nowrap">
+      <button class="btn sm" onclick="openCloseDayModal('${c.date}')">ดู/แก้</button>
+      <button class="btn danger sm" onclick="deleteClosing('${c.date}')">ลบ</button>
+    </td>
+  </tr>`).join("");
+}
+// ----------------------------------------------
+
+function dashboard() {
+  const now = new Date(), today = localDateStr(now);
+  const closedToday = db.closings.find(c => c.date === today);
+  const banner = document.getElementById("closedDayBanner");
+  if (closedToday) {
+    banner.innerHTML = `<div class="notice" style="background:#e6f6ee;border:1px solid #b7e4cd;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+      <span>✅ <b>ปิดยอดวันนี้แล้ว</b> (เมื่อ ${new Date(closedToday.closedAt).toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" })} น.) · กำไรสุทธิ <b>${money(closedToday.netProfit)}</b></span>
+      <button class="btn sm" onclick="openCloseDayModal('${today}')">ดูใบสรุป / อัปเดตยอด</button>
+    </div>`;
+  } else {
+    banner.innerHTML = "";
+  }
+
+  const p = getBread();
+  const todayStats = getDayStats(today);
+  const closedProfitAll = db.closings.reduce((s, c) => s + (c.netProfit || 0), 0);
+  const stockRemain = p.stock;
+  const stockValue = p.stock * p.cost;
+  const defaultRec = Number(document.getElementById("receivePresetSelect")?.value) || DEFAULT_BATCH_SIZE;
+
+  const vals = [
+    ["ยอดรับขนมปัง", qtyText(todayStats.qtyReceived || defaultRec)],
+    ["ยอดขายวันนี้", qtyText(todayStats.qtySold)],
+    ["ขนมปังคงเหลือปัจจุบัน", qtyText(stockRemain)],
+    ["มูลค่าคงเหลือ", money(stockValue)],
+    ["รายได้วันนี้", money(todayStats.revenue)],
+    ["ต้นทุนขายวันนี้", money(todayStats.cogs)],
+    ["กำไรสุทธิวันนี้", money(todayStats.netProfit)],
+    ["กำไรปิดยอดสะสมทั้งหมด", money(closedProfitAll)]
+  ];
+  document.getElementById("metrics").innerHTML = vals.map(v => `<div class="card"><div class="muted">${v[0]}</div><div class="metric">${v[1]}</div></div>`).join("");
+
+  const todayRows = db.history.filter(h => localDateStr(h.date) === today);
+  document.getElementById("todayActivitySummary").innerHTML = todayRows.length > 0
+    ? todayRows.map(h => `• ${new Date(h.date).toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" })} น. — <b>${h.type}</b> ${qtyText(h.standardQty)} ${h.type === "ขาย" ? `(รายได้ ${money(h.revenue)} | กำไร ${money(h.profit)})` : `(ต้นทุน ${money(h.costTotal)})`}`).join("<br>")
+    : "ยังไม่มีรายการวันนี้";
+}
+
+function backup() {
+  const blob = new Blob([JSON.stringify(db, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "wowwow_backup_" + localDateStr() + ".json";
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+function restore(e) {
+  const file = e.target.files[0]; if (!file) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const x = JSON.parse(r.result);
+      if (!Array.isArray(x.products) || !Array.isArray(x.history)) throw Error();
+      if (!Array.isArray(x.closings)) x.closings = [];
+      if (confirm("นำเข้าข้อมูลจะเขียนทับข้อมูลปัจจุบัน ต้องการดำเนินการหรือไม่?")) {
+        db = x;
+        if (db.products.length > 1) {
+          const totalStock = db.products.reduce((s, p) => s + (Number(p.stock) || 0), 0);
+          db.products = [{ id: 1, name: ITEM_NAME, category: "ขนมปัง", unit: "ชิ้น", cost: Number(db.products[0].cost) || 15.5, stock: totalStock }];
+        }
+        persist(); syncAllNow(false); refresh(); alert("กู้คืนข้อมูลสำเร็จ");
+      }
+    } catch (err) {
+      alert("ไฟล์ไม่ถูกต้อง");
+    } finally {
+      e.target.value = "";
+    }
+  };
+  r.readAsText(file);
+}
+refresh();
+</script>
+</body>
+</html>
